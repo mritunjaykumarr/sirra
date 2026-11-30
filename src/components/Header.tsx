@@ -140,7 +140,7 @@ export function Header() {
       >
         <div className="max-w-[1440px] mx-auto px-4 md:px-10 flex items-center justify-between">
           {/* Left: Menu & Search */}
-          <div className="header-fade-item flex items-center gap-3 sm:gap-4 md:gap-8 flex-1">
+          <div className="header-fade-item flex items-center gap-1.5 min-[360px]:gap-3 sm:gap-4 md:gap-8 flex-1">
             <button
               id="header-menu-button"
               ref={menuButtonRef}
@@ -207,21 +207,33 @@ export function Header() {
             </Link>
           </div>
 
-          {/* Right: Where to buy */}
+          {/* Right: Where to buy text link (replaces cart/shopping-bag icon) */}
           <div className="header-fade-item flex-1 flex justify-end">
             <Link
               href="#availability"
-              className="font-sans uppercase text-[11px] md:text-sm tracking-widest font-semibold hover:opacity-75 transition-opacity p-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold text-right flex items-center justify-end"
+              onClick={(e) => {
+                const target = document.getElementById("availability");
+                if (target) {
+                  const lenis = (
+                    window as unknown as {
+                      lenis?: {
+                        scrollTo: (
+                          dest: number | string | HTMLElement,
+                          options?: Record<string, unknown>
+                        ) => void;
+                      };
+                    }
+                  ).lenis;
+                  if (lenis) {
+                    e.preventDefault();
+                    lenis.scrollTo(target, { duration: 1.2 });
+                  }
+                }
+              }}
+              className="font-sans uppercase font-bold text-[11px] min-[360px]:text-xs md:text-sm tracking-[0.08em] min-[360px]:tracking-[0.14em] hover:opacity-75 transition-opacity min-h-[44px] min-w-[44px] px-1 sm:px-2 py-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold text-right flex items-center justify-end whitespace-nowrap select-none"
               aria-label="Where to buy"
             >
-              <span className="md:hidden flex items-center justify-center w-5 h-5" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <path d="M16 10a4 4 0 0 1-8 0" />
-                </svg>
-              </span>
-              <span className="hidden md:inline">Where to buy</span>
+              Where to buy
             </Link>
           </div>
         </div>

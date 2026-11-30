@@ -54,6 +54,9 @@ export function OutboundLink({
     }
   };
 
+  const hasCustomJustify = className.includes("justify-");
+  const baseJustify = hasCustomJustify ? "" : "justify-center";
+
   return (
     <a
       href={destinationUrl}
@@ -61,7 +64,7 @@ export function OutboundLink({
       rel="noopener noreferrer sponsored"
       onClick={handleClick}
       data-market={market}
-      className={`inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${className}`}
+      className={`inline-flex items-center ${baseJustify} transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${className}`}
       {...rest}
     >
       {children}

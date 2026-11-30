@@ -249,7 +249,7 @@ export const COPY = {
     status: "approved-brand-book" as CopyStatus,
     source: "Closing",
     wordmark: "SIRRA.",
-    signoff: "The best version of you. Your Sirra.",
+    signoff: "Your Sirra.",
     tagline: "“You're already the peak.”",
     baseline: "YOUR SIRRA.",
   },
