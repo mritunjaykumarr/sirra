@@ -720,11 +720,57 @@ export function HeroFragranceSection() {
             />
           </div>
 
+          {/* Product Presence: Clean 4-Bottle Showcase Plate (Desktop bottom-left, subtle & integrated) */}
+          <div className="hero-video-fade-item hidden min-[900px]:flex items-end gap-2.5 absolute bottom-7 left-6 sm:left-10 z-30 pointer-events-auto">
+            {PRODUCTS.map((prod) => (
+              <button
+                key={prod.slug}
+                type="button"
+                onClick={() => scrollToChapter(prod.slug)}
+                aria-label={`View ${prod.name} fragrance`}
+                className="group relative w-[52px] h-[68px] bg-[#ECECEA] border border-cream/25 overflow-hidden flex items-center justify-center transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
+              >
+                <Image
+                  src={prod.packShot.src}
+                  alt={prod.packShot.alt}
+                  fill
+                  sizes="52px"
+                  placeholder="blur"
+                  blurDataURL={prod.packShot.blurDataURL}
+                  className="object-contain p-1 mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                />
+              </button>
+            ))}
+          </div>
+
           {/* Bottom Centered Content Block (Davidoff Layout) */}
           <div
             ref={videoTextBlockRef}
-            className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center text-center px-4 pb-12 sm:pb-16 pointer-events-none"
+            className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center text-center px-4 pb-10 sm:pb-14 pointer-events-none"
           >
+            {/* Mobile Product Presence: Compact Bottle Strip above label */}
+            <div className="hero-video-fade-item flex min-[900px]:hidden items-center justify-center gap-2 mb-3 pointer-events-auto">
+              {PRODUCTS.map((prod) => (
+                <button
+                  key={prod.slug}
+                  type="button"
+                  onClick={() => scrollToChapter(prod.slug)}
+                  aria-label={`View ${prod.name} fragrance`}
+                  className="relative w-10 h-12 bg-[#ECECEA] border border-cream/25 overflow-hidden flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                >
+                  <Image
+                    src={prod.packShot.src}
+                    alt={prod.packShot.alt}
+                    fill
+                    sizes="40px"
+                    placeholder="blur"
+                    blurDataURL={prod.packShot.blurDataURL}
+                    className="object-contain p-0.5 mix-blend-multiply"
+                  />
+                </button>
+              ))}
+            </div>
+
             {/* Label: FINE FRAGRANCE · 50ML EAU DE PARFUM */}
             <div className="hero-video-label hero-video-fade-item mb-2 sm:mb-3">
               <span
@@ -778,18 +824,18 @@ export function HeroFragranceSection() {
 
               <a
                 href="/about"
-                className="inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-3.5 bg-transparent text-cream border border-cream/50 font-sans font-bold text-xs sm:text-sm uppercase tracking-[0.2em] transition-all duration-300 hover:bg-cream hover:text-ink hover:border-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold backdrop-blur-xs"
+                className="inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-3.5 bg-transparent text-cream border border-cream/50 font-sans font-bold text-xs sm:text-sm uppercase tracking-[0.2em] transition-all duration-300 hover:bg-cream hover:text-ink hover:border-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
               >
                 {COPY.hero.readTheStory}
               </a>
             </div>
 
-            {/* Mobile Availability Group: Centered under button */}
+            {/* Mobile Availability Group: Integrated cleanly in a unified dark strip */}
             <div
               id="hero-availability-mobile"
-              className="hero-video-fade-item flex min-[900px]:hidden items-center justify-center gap-2 mt-4 pointer-events-auto"
+              className="hero-video-fade-item flex min-[900px]:hidden items-center justify-center gap-2.5 mt-4 px-3.5 py-2 bg-ink/85 border border-cream/15 pointer-events-auto"
             >
-              <span className="font-sans text-[9px] uppercase tracking-[0.18em] font-semibold text-cream/70 select-none">
+              <span className="font-sans text-[10px] uppercase tracking-[0.16em] font-semibold text-cream/80 select-none">
                 AVAILABLE ON
               </span>
               <div className="flex items-center gap-1.5">
@@ -798,34 +844,35 @@ export function HeroFragranceSection() {
                     key={mKey}
                     market={mKey}
                     product="collection"
-                    className="h-7 px-2.5 bg-cream hover:bg-cream/90 border border-ink/15 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 shadow-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
+                    className="h-7 px-2.5 bg-cream hover:bg-cream/90 border border-ink/15 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
                     aria-label={`Shop SIRRA on ${mKey}`}
                   >
-                    <MarketLogo market={mKey} height={18} variant="compact" />
+                    <MarketLogo market={mKey} height={16} variant="compact" />
                   </OutboundLink>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Desktop Availability Group: Bottom-right, solid cream pills */}
+          {/* Desktop Availability Group: Bottom-right, integrated framed bar */}
           <div
             id="hero-availability-desktop"
-            className="hero-video-fade-item absolute bottom-7 right-6 sm:right-10 z-30 hidden min-[900px]:flex items-center gap-2.5 pointer-events-auto"
+            className="hero-video-fade-item absolute bottom-7 right-6 sm:right-10 z-30 hidden min-[900px]:flex items-center gap-3 px-4 py-2 bg-ink/85 border border-cream/15 pointer-events-auto"
           >
-            <span className="font-sans text-[10px] uppercase tracking-[0.2em] font-semibold text-cream/70 select-none">
+            <span className="font-sans text-[10px] uppercase tracking-[0.2em] font-semibold text-cream/80 select-none">
               AVAILABLE ON
             </span>
+            <div className="w-[1px] h-4 bg-cream/20" aria-hidden="true" />
             <div className="flex items-center gap-2">
               {(["amazon", "flipkart", "meesho"] as const).map((mKey) => (
                 <OutboundLink
                   key={mKey}
                   market={mKey}
                   product="collection"
-                  className="h-8 px-3 bg-cream hover:bg-cream/90 border border-ink/15 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 shadow-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
+                  className="h-7 px-2.5 bg-cream hover:bg-cream/90 border border-ink/15 flex items-center justify-center transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
                   aria-label={`Shop SIRRA on ${mKey}`}
                 >
-                  <MarketLogo market={mKey} height={18} variant="compact" />
+                  <MarketLogo market={mKey} height={16} variant="compact" />
                 </OutboundLink>
               ))}
             </div>

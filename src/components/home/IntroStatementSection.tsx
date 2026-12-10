@@ -169,16 +169,16 @@ export function IntroStatementSection() {
     }
   }, [], sectionRef);
 
-  const coverImg = IMAGES["cover-portrait"];
-  const womanImg = IMAGES["snapshot-woman"];
+  const leftStoryImg = IMAGES["truth-spray"];
+  const rightStoryImg = IMAGES["hero-mist"];
 
   return (
     <section
       ref={sectionRef}
       id="intro"
-      className="relative w-full bg-cream overflow-hidden py-20 md:py-[140px]"
+      className="relative w-full bg-cream overflow-hidden py-24 md:py-[160px]"
     >
-      {/* Background outlined giant 'SIRRA' watermark drifting horizontally */}
+      {/* Background outlined giant 'SIRRA' watermark drifting horizontally (reduced outline opacity) */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden z-0"
@@ -186,7 +186,7 @@ export function IntroStatementSection() {
         <span
           ref={watermarkRef}
           style={{
-            WebkitTextStroke: "1px rgba(20, 19, 18, 0.08)",
+            WebkitTextStroke: "1px rgba(20, 19, 18, 0.04)",
             color: "transparent",
             letterSpacing: "0.2em",
           }}
@@ -197,42 +197,42 @@ export function IntroStatementSection() {
       </div>
 
       <div className="relative max-w-[1440px] mx-auto px-5 md:px-10 z-10">
-        {/* Tablet / Mobile Overlapping Pair (above Tag) */}
-        <div className="flex lg:hidden items-center justify-center mb-8">
+        {/* Tablet / Mobile Overlapping Pair (fragrance-led visuals above Tag) */}
+        <div className="flex lg:hidden items-center justify-center mb-10">
           <div className="relative flex items-center justify-center -space-x-8">
             <div className="relative w-[130px] sm:w-[140px] aspect-[3/4] overflow-hidden shadow-lg border border-gold/30 z-10">
               <Image
-                src={coverImg.src}
-                alt={coverImg.alt}
+                src={leftStoryImg.src}
+                alt={leftStoryImg.alt}
                 fill
                 sizes="140px"
                 placeholder="blur"
-                blurDataURL={coverImg.blurDataURL}
+                blurDataURL={leftStoryImg.blurDataURL}
                 className="object-cover object-center"
               />
             </div>
             <div className="relative w-[130px] sm:w-[140px] aspect-[3/4] overflow-hidden shadow-xl border border-gold/40 z-20 translate-y-3">
               <Image
-                src={womanImg.src}
-                alt={womanImg.alt}
+                src={rightStoryImg.src}
+                alt={rightStoryImg.alt}
                 fill
                 sizes="140px"
                 placeholder="blur"
-                blurDataURL={womanImg.blurDataURL}
+                blurDataURL={rightStoryImg.blurDataURL}
                 className="object-cover object-center"
               />
             </div>
           </div>
         </div>
 
-        {/* Central Content Container with Desktop Flanking Portraits */}
+        {/* Central Content Container with Desktop Flanking Fragrance/Story Visuals */}
         <div className="relative max-w-[960px] mx-auto flex flex-col items-center text-center">
           {/* Tag */}
-          <div className="mb-6 md:mb-8">
+          <div className="mb-8 md:mb-10">
             <Tag>{COPY.name.tag}</Tag>
           </div>
 
-          {/* Desktop Left Portrait: 40px above headline top, 1px gold outline offset 10px */}
+          {/* Desktop Left Visual: Fragrance spray mist */}
           <div
             ref={leftPortraitRef}
             aria-hidden="true"
@@ -240,18 +240,18 @@ export function IntroStatementSection() {
           >
             <div ref={leftImgRef} className="relative w-full h-[120%] -top-[10%]">
               <Image
-                src={coverImg.src}
-                alt={coverImg.alt}
+                src={leftStoryImg.src}
+                alt={leftStoryImg.alt}
                 fill
                 sizes="240px"
                 placeholder="blur"
-                blurDataURL={coverImg.blurDataURL}
+                blurDataURL={leftStoryImg.blurDataURL}
                 className="object-cover object-center"
               />
             </div>
           </div>
 
-          {/* Desktop Right Portrait: 80px lower, 1px gold outline offset 10px */}
+          {/* Desktop Right Visual: Engraved SIRRA stone */}
           <div
             ref={rightPortraitRef}
             aria-hidden="true"
@@ -259,19 +259,19 @@ export function IntroStatementSection() {
           >
             <div ref={rightImgRef} className="relative w-full h-[120%] -top-[10%]">
               <Image
-                src={womanImg.src}
-                alt={womanImg.alt}
+                src={rightStoryImg.src}
+                alt={rightStoryImg.alt}
                 fill
                 sizes="240px"
                 placeholder="blur"
-                blurDataURL={womanImg.blurDataURL}
+                blurDataURL={rightStoryImg.blurDataURL}
                 className="object-cover object-center"
               />
             </div>
           </div>
 
-          {/* Large Cormorant Headline Revealed from Masked Line Boxes */}
-          <h2 className="font-display text-[clamp(36px,5.2vw,76px)] text-ink leading-[1.1] tracking-tight mb-8">
+          {/* Large Cormorant Headline Revealed from Masked Line Boxes (extra breathing space) */}
+          <h2 className="font-display text-[clamp(36px,5.2vw,76px)] text-ink leading-[1.14] tracking-tight mb-10 md:mb-12">
             <span className="block overflow-hidden py-1">
               <span ref={headlineLine1Ref} className="block">
                 Punjabi for the absolute{" "}

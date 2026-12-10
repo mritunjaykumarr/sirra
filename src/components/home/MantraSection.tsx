@@ -66,47 +66,47 @@ export function MantraSection() {
           </div>
         </div>
 
-        {/* Right Half: Solid Gold (#E0A52B) Background */}
-        <div className="md:col-span-6 bg-gold text-ink p-8 sm:p-12 lg:p-16 flex flex-col justify-center">
-          {/* Tag "THE BRAND MANTRA" in ink */}
-          <div className="mb-6">
-            <Tag color="ink">{COPY.mantra.tag}</Tag>
+        {/* Right Half: Consistent Ink Panel with Gold & Cream Accents (replaces loud solid gold) */}
+        <div className="md:col-span-6 bg-ink text-cream p-10 sm:p-14 lg:p-20 flex flex-col justify-center border-t md:border-t-0 md:border-l border-cream/10">
+          {/* Tag "THE BRAND MANTRA" in gold */}
+          <div className="mb-8">
+            <Tag color="gold">{COPY.mantra.tag}</Tag>
           </div>
 
           {/* Statement in Archivo 800 uppercase with wordReveal */}
           <h2
             ref={statementRef}
-            className="font-sans font-extrabold text-2xl sm:text-3xl lg:text-4xl text-ink uppercase tracking-tight leading-[1.15] mb-6 select-none"
+            className="font-sans font-extrabold text-2xl sm:text-3xl lg:text-4xl text-cream uppercase tracking-wide leading-[1.22] mb-8 select-none"
             aria-label={COPY.mantra.statement}
           >
             {statementWords.map((word, idx) => (
               <span
                 key={idx}
-                className="reveal-word inline-block mr-[0.22em] transition-opacity duration-150"
+                className="reveal-word inline-block mr-[0.25em] transition-opacity duration-150"
               >
                 {word}
               </span>
             ))}
           </h2>
 
-          {/* Ink Divider Rule */}
-          <div className="w-20 md:w-28 h-[1px] bg-ink my-4 md:my-5" />
+          {/* Gold Divider Rule */}
+          <div className="w-20 md:w-28 h-[1px] bg-gold/70 my-4 md:my-6" />
 
           {/* Cormorant Italic Lines */}
-          <p className="font-display italic text-2xl sm:text-3xl lg:text-4xl text-ink leading-snug mb-8">
+          <p className="font-display italic text-2xl sm:text-3xl lg:text-4xl text-gold leading-snug mb-10">
             {COPY.mantra.italicLines}
           </p>
 
           {/* Action button: [ Find Your Sirra ] */}
-          <div className="mb-6">
-            <Button variant="dark" href="/#scents">
+          <div className="mb-8">
+            <Button variant="light" href="/#scents">
               {COPY.mantra.action}
             </Button>
           </div>
 
-          {/* Sign-off: "The best version of you. Your Sirra." */}
+          {/* Sign-off */}
           <div>
-            <span className="font-sans font-bold text-rust uppercase tracking-[0.2em] text-xs sm:text-sm">
+            <span className="font-sans font-bold text-cream/75 uppercase tracking-[0.2em] text-xs">
               {COPY.mantra.signoff}
             </span>
           </div>

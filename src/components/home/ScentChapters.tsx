@@ -865,37 +865,16 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                           className="absolute bottom-[9%] left-1/2 -translate-x-1/2 w-[55%] h-3 bg-black/18 rounded-full blur-[8px] pointer-events-none"
                         />
 
-                        {/* Hover / Keyboard Focus Solid Slide-Up Persona Notes Panel (Flat, No Blur) */}
+                        {/* Minimalist bottom product badge on hover/focus (no duplicate Profile/Notes) */}
                         <div
-                          style={{ backgroundColor: tintHex }}
-                          className="absolute inset-0 z-20 p-5 sm:p-6 text-cream flex flex-col justify-between translate-y-full group-hover/pack:translate-y-0 group-focus-within:translate-y-0 transition-transform duration-500 ease-out pointer-events-none group-hover/pack:pointer-events-auto group-focus-within:pointer-events-auto motion-reduce:transition-none"
+                          className="absolute inset-x-0 bottom-0 z-20 px-4 py-2.5 bg-ink/90 text-cream flex items-center justify-between translate-y-full group-hover/pack:translate-y-0 group-focus-within:translate-y-0 transition-transform duration-300 ease-out pointer-events-none motion-reduce:transition-none"
                         >
-                          <div>
-                            <span className="block font-sans text-[10px] uppercase tracking-[0.2em] text-cream/80 font-semibold mb-1">
-                              PROFILE
-                            </span>
-                            <p className="font-display italic text-base sm:text-lg text-cream leading-snug">
-                              {product.profile}
-                            </p>
-                          </div>
-
-                          <div>
-                            <span className="block font-sans text-[10px] uppercase tracking-[0.2em] text-cream/80 font-semibold mb-1.5">
-                              NOTES
-                            </span>
-                            <p className="font-sans text-xs sm:text-sm text-cream/95 leading-relaxed font-normal">
-                              {product.notes.join(" · ")}
-                            </p>
-                          </div>
-
-                          <div className="pt-2 border-t border-cream/25 flex items-center justify-between">
-                            <span className="font-sans text-[10px] uppercase tracking-wider text-cream/75">
-                              {product.volume} {product.concentration}
-                            </span>
-                            <span className="font-display italic text-sm text-cream/90">
-                              {product.role}
-                            </span>
-                          </div>
+                          <span className="font-sans text-[10px] uppercase tracking-[0.18em] text-cream/85">
+                            {product.volume} {product.concentration}
+                          </span>
+                          <span className="font-display italic text-sm text-gold">
+                            {product.name}
+                          </span>
                         </div>
                       </div>
                     </div>

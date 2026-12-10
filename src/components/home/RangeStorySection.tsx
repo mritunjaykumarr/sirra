@@ -219,15 +219,26 @@ export function RangeStorySection() {
       >
         <div className="w-full max-w-4xl min-[900px]:grid min-[900px]:grid-cols-1 min-[900px]:grid-rows-1 min-[900px]:place-items-center">
           {/* Beat 1: The Word */}
-          <div className="range-story-beat range-beat-1 min-[900px]:col-start-1 min-[900px]:row-start-1 w-full flex flex-col items-center text-center gap-5 mb-16 min-[900px]:mb-0">
-            <span className="font-sans text-[11px] uppercase tracking-[0.25em] text-rust font-bold">
+          <div className="range-story-beat range-beat-1 min-[900px]:col-start-1 min-[900px]:row-start-1 w-full flex flex-col items-center text-center gap-5 mb-16 min-[900px]:mb-0 relative">
+            {/* Subtle visual watermark & framing accent */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none select-none font-display uppercase text-[clamp(72px,14vw,180px)] leading-none tracking-[0.22em] pl-[0.22em] -mb-8 sm:-mb-12"
+              style={{
+                WebkitTextStroke: "1px rgba(224, 165, 43, 0.14)",
+                color: "transparent",
+              }}
+            >
+              SIRRA
+            </div>
+            <span className="font-sans text-[11px] uppercase tracking-[0.25em] text-rust font-bold relative z-10">
               {rangeStory.chapter1.tag}
             </span>
-            <h2 className="font-display italic text-3xl sm:text-4xl md:text-6xl text-cream leading-tight">
+            <h2 className="font-display italic text-3xl sm:text-4xl md:text-6xl text-cream leading-tight relative z-10">
               {rangeStory.chapter1.headline}
             </h2>
-            <div className="w-16 h-[1px] bg-gold/60" />
-            <p className="font-sans text-base sm:text-lg md:text-xl text-cream/80 max-w-2xl font-light leading-relaxed whitespace-pre-line">
+            <div className="w-16 h-[1px] bg-gold/60 relative z-10" />
+            <p className="font-sans text-base sm:text-lg md:text-xl text-cream/80 max-w-2xl font-light leading-relaxed whitespace-pre-line relative z-10">
               {rangeStory.chapter1.body}
             </p>
           </div>
