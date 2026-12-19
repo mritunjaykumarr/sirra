@@ -134,3 +134,44 @@ input:focus-visible,
     scroll-behavior: auto !important;
   }
 }
+
+/* Phase 8: Mobile-only (< 900px) scroll cue & touch feedback */
+@keyframes scrollCueMove {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(250%);
+    opacity: 0;
+  }
+}
+
+.animate-scroll-cue {
+  animation: scrollCueMove 2.4s ease-in-out infinite;
+}
+
+@media (max-width: 899px) {
+  .mobile-tap-feedback {
+    transition: transform 120ms ease-out, background-color 120ms ease-out;
+  }
+  .mobile-tap-feedback:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll-cue {
+    animation: none !important;
+    opacity: 0.7;
+  }
+  .mobile-tap-feedback:active {
+    transform: none !important;
+  }
+}

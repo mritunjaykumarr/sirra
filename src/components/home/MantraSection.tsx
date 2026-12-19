@@ -30,11 +30,14 @@ export function MantraSection() {
     }
 
     if (statementRef.current) {
-      wordReveal(statementRef.current, {
-        start: "top 80%",
-        end: "bottom 55%",
-        scrub: 0.6,
-      });
+      const isDesktop = typeof window !== "undefined" && window.innerWidth >= 768;
+      if (isDesktop) {
+        wordReveal(statementRef.current, {
+          start: "top 80%",
+          end: "bottom 55%",
+          scrub: 0.6,
+        });
+      }
     }
   }, [], sectionRef);
 
@@ -42,41 +45,20 @@ export function MantraSection() {
     <section
       id="mantra"
       ref={sectionRef}
-      className="w-full bg-cream py-18 md:py-30 px-5 md:px-10 overflow-hidden"
+      className="w-full bg-cream py-16 px-5 md:py-30 md:px-10 overflow-hidden"
     >
       <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-0 items-stretch shadow-md">
-        {/* Left Half: mantra-bottle.jpg with Parallax 0.06 */}
-        <div className="md:col-span-6 flex items-center justify-center bg-ink">
-          <div
-            ref={imageFrameRef}
-            className="relative w-full h-[440px] sm:h-[520px] md:h-full min-h-[500px] lg:min-h-[640px] overflow-hidden"
-          >
-            <div ref={imageInnerRef} className="absolute -top-[10%] left-0 w-full h-[120%]">
-              <Image
-                src={bottle.src}
-                alt={bottle.alt}
-                fill
-                placeholder="blur"
-                blurDataURL={bottle.blurDataURL}
-                quality={90}
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 680px"
-                className="object-cover object-center grayscale"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Right Half: Consistent Ink Panel with Gold & Cream Accents (replaces loud solid gold) */}
-        <div className="md:col-span-6 bg-ink text-cream p-10 sm:p-14 lg:p-20 flex flex-col justify-center border-t md:border-t-0 md:border-l border-cream/10">
+        {/* Mantra Panel: Above bottle image on mobile (order-1), Right on desktop (md:order-2) */}
+        <div className="order-1 md:order-2 md:col-span-6 bg-ink text-cream px-6 py-10 sm:p-14 lg:p-20 flex flex-col justify-center border-b md:border-b-0 md:border-l border-cream/10">
           {/* Tag "THE BRAND MANTRA" in gold */}
-          <div className="mb-8">
+          <div className="mb-6">
             <Tag color="gold">{COPY.mantra.tag}</Tag>
           </div>
 
-          {/* Statement in Archivo 800 uppercase with wordReveal */}
+          {/* Statement in Archivo 800 uppercase (3 to 5 lines on phone) */}
           <h2
             ref={statementRef}
-            className="font-sans font-extrabold text-2xl sm:text-3xl lg:text-4xl text-cream uppercase tracking-wide leading-[1.22] mb-8 select-none"
+            className="font-sans font-extrabold text-[clamp(22px,6vw,34px)] lg:text-4xl text-cream uppercase tracking-wide leading-[1.22] mb-6 select-none"
             aria-label={COPY.mantra.statement}
           >
             {statementWords.map((word, idx) => (
@@ -93,22 +75,43 @@ export function MantraSection() {
           <div className="w-20 md:w-28 h-[1px] bg-gold/70 my-4 md:my-6" />
 
           {/* Cormorant Italic Lines */}
-          <p className="font-display italic text-2xl sm:text-3xl lg:text-4xl text-gold leading-snug mb-10">
+          <p className="font-display italic text-2xl sm:text-3xl lg:text-4xl text-gold leading-snug mb-8">
             {COPY.mantra.italicLines}
           </p>
 
           {/* Action button: [ Find Your Sirra ] */}
-          <div className="mb-8">
-            <Button variant="light" href="/#scents">
+          <div className="mb-6">
+            <Button variant="light" href="/#scents" className="min-h-[48px] w-full sm:w-auto">
               {COPY.mantra.action}
             </Button>
           </div>
 
           {/* Sign-off */}
           <div>
-            <span className="font-sans font-bold text-cream/75 uppercase tracking-[0.2em] text-xs">
+            <span className="font-sans font-bold text-cream/80 uppercase tracking-[0.18em] text-xs">
               {COPY.mantra.signoff}
             </span>
+          </div>
+        </div>
+
+        {/* Bottle Image: Below panel on mobile (order-2), Left on desktop (md:order-1) */}
+        <div className="order-2 md:order-1 md:col-span-6 flex items-center justify-center bg-ink">
+          <div
+            ref={imageFrameRef}
+            className="relative w-full h-[300px] sm:h-[380px] md:h-full min-h-[280px] md:min-h-[500px] lg:min-h-[640px] overflow-hidden"
+          >
+            <div ref={imageInnerRef} className="absolute -top-[10%] left-0 w-full h-[120%]">
+              <Image
+                src={bottle.src}
+                alt={bottle.alt}
+                fill
+                placeholder="blur"
+                blurDataURL={bottle.blurDataURL}
+                quality={90}
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 680px"
+                className="object-cover object-center grayscale"
+              />
+            </div>
           </div>
         </div>
       </div>

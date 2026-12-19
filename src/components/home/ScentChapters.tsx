@@ -36,6 +36,19 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLElement>(null);
   const [activeSlug, setActiveSlug] = useState<string>(PRODUCTS[0].slug);
+  const [isScentsInView, setIsScentsInView] = useState(false);
+  const [galleryActive, setGalleryActive] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setIsScentsInView(entry.isIntersecting),
+      { threshold: 0.02 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const personaColorHex: Record<ProductColor, string> = {
     wayfarer: "#1E3A6B",
@@ -711,6 +724,33 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
         </div>
       </div>
 
+      {/* Mobile Fixed Right-Edge Chapter Index (visible only while #scents is in view) */}
+      <nav
+        aria-label="Scent chapter index"
+        className={`flex min-[900px]:hidden fixed right-1.5 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-0.5 transition-opacity duration-200 ${
+          isScentsInView ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        {PRODUCTS.map((prod) => {
+          const isCurrent = activeSlug === prod.slug;
+          const dotColor = personaColorHex[prod.color];
+          return (
+            <button
+              key={prod.slug}
+              type="button"
+              onClick={() => scrollToChapter(prod.slug)}
+              aria-label={`Jump to ${prod.name}`}
+              className="min-w-[44px] min-h-[36px] flex items-center justify-end pr-2 cursor-pointer"
+            >
+              <span
+                style={{ backgroundColor: isCurrent ? dotColor : "rgba(20, 19, 18, 0.25)" }}
+                className="block w-1.5 h-1.5 rounded-full transition-colors"
+              />
+            </button>
+          );
+        })}
+      </nav>
+
       {/* Four Scent Chapters with Desktop Stacking Curtain Motion */}
       {PRODUCTS.map((product, index) => {
         const isEven = index % 2 === 1;
@@ -721,6 +761,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
         const roleColor = roleColorClasses[product.color];
         const ruleColor = ruleColorClasses[product.color];
         const tintHex = personaColorHex[product.color];
+        const activeSlide = galleryActive[product.slug] ?? 0;
 
         const desktopMaskGradient = isEven
           ? "linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 38%, rgba(0,0,0,0) 50%, rgba(0,0,0,0) 100%)"
@@ -740,7 +781,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
             id={product.slug}
             data-in-view="true"
             style={{ zIndex: (index + 1) * 10 }}
-            className={`chapter-card relative lg:sticky lg:top-0 w-full min-h-[100svh] lg:h-[100svh] py-14 lg:py-0 px-5 md:px-12 lg:px-20 xl:px-24 flex items-center border-b border-ink/10 overflow-hidden ${bgClass}`}
+            className={`chapter-card relative lg:sticky lg:top-0 w-full min-h-0 min-[900px]:min-h-[100svh] lg:h-[100svh] py-14 px-5 min-[900px]:py-0 md:px-12 lg:px-20 xl:px-24 flex items-center border-b border-ink/10 overflow-hidden ${bgClass}`}
           >
             {/* Screen reader anchor */}
             <span id={`chapter-${product.slug}`} className="sr-only" />
@@ -751,11 +792,11 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
               aria-hidden="true"
             />
 
-            {/* Quiet Persona-Coloured Watermark (Scoped to media block on mobile/tablet and media col on desktop) */}
+            {/* Quiet Persona-Coloured Watermark (Desktop only, removed on phone) */}
             <div
               aria-hidden="true"
               style={watermarkMaskVars}
-              className="chapter-watermark absolute inset-x-0 top-0 h-[44%] lg:inset-0 lg:h-full pointer-events-none select-none overflow-hidden z-0 [mask-image:var(--wm-mask-mobile)] [-webkit-mask-image:var(--wm-mask-mobile)] lg:[mask-image:var(--wm-mask-desktop)] lg:[-webkit-mask-image:var(--wm-mask-desktop)]"
+              className="chapter-watermark hidden min-[900px]:block absolute inset-x-0 top-0 h-[44%] lg:inset-0 lg:h-full pointer-events-none select-none overflow-hidden z-0 [mask-image:var(--wm-mask-mobile)] [-webkit-mask-image:var(--wm-mask-mobile)] lg:[mask-image:var(--wm-mask-desktop)] lg:[-webkit-mask-image:var(--wm-mask-desktop)]"
             >
               <div className="chapter-watermark-exit w-full h-full flex items-center">
                 <span
@@ -797,9 +838,86 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                   {product.number}
                 </span>
 
-                <div className="relative z-10 w-full max-w-[560px] mx-auto flex items-start gap-6">
+                {/* MOBILE (< 900px) HORIZONTAL SWIPE GALLERY (86% slide, 8% peek, 12px gap) */}
+                <div className="block min-[900px]:hidden relative z-10 w-full">
+                  <div
+                    onScroll={(e) => {
+                      const el = e.currentTarget;
+                      const w = el.clientWidth * 0.86;
+                      if (w > 0) {
+                        const idx = el.scrollLeft > w * 0.45 ? 1 : 0;
+                        setGalleryActive((prev) =>
+                          prev[product.slug] === idx ? prev : { ...prev, [product.slug]: idx }
+                        );
+                      }
+                    }}
+                    className="flex overflow-x-auto snap-x snap-mandatory gap-3 overscroll-x-contain -mx-5 px-5"
+                  >
+                    {/* Slide 1: Pack Shot on Solid Grey Plate (4/5, no hover panel) */}
+                    <div className="w-[86%] shrink-0 snap-center aspect-[4/5] bg-[#ECECEA] border border-ink/10 relative overflow-hidden flex items-center justify-center">
+                      <div className="relative w-[82%] h-[82%]">
+                        <Image
+                          src={packShot.src}
+                          alt={packShot.alt}
+                          fill
+                          quality={90}
+                          placeholder="blur"
+                          blurDataURL={packShot.blurDataURL}
+                          sizes="86vw"
+                          className="object-contain object-center mix-blend-multiply"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Slide 2: Persona Photograph (4/5) */}
+                    <div className="w-[86%] shrink-0 snap-center aspect-[4/5] bg-ink relative overflow-hidden border border-ink/10">
+                      {videoSrc ? (
+                        <VideoSlot
+                          src={videoSrc}
+                          poster={personaImg}
+                          alt={personaImg.alt}
+                          sizes="86vw"
+                          quality={90}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Image
+                          src={personaImg.src}
+                          alt={personaImg.alt}
+                          fill
+                          quality={90}
+                          placeholder="blur"
+                          blurDataURL={personaImg.blurDataURL}
+                          sizes="86vw"
+                          className="object-cover object-center"
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Two 6px Dots */}
+                  <div className="flex items-center justify-center gap-1 mt-2" aria-hidden="true">
+                    {[0, 1].map((dIdx) => (
+                      <span
+                        key={dIdx}
+                        className="inline-flex items-center justify-center w-4 h-4"
+                      >
+                        <span
+                          style={{
+                            backgroundColor:
+                              activeSlide === dIdx ? tintHex : "rgba(20, 19, 18, 0.25)",
+                          }}
+                          className="block w-1.5 h-1.5 rounded-full transition-colors"
+                        />
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* DESKTOP (>= 900px) MEDIA COMPOSITION (UNCHANGED) */}
+                <div className="hidden min-[900px]:flex relative z-10 w-full max-w-[560px] mx-auto items-start gap-6">
                   {/* 1. Pack-Shot Plate + Centered Orbit Ring + Float + Pointer Tilt */}
-                  <div className="pack-plate-scroll relative w-[58%] aspect-[4/5]">
+                  <div className="pack-plate-scroll relative w-[55%] sm:w-[58%] aspect-[4/5]">
                     {/* Centered SVG Orbit Ring (120% Plate Width, 1px Dashed 2 10 Persona Colour) */}
                     <div
                       data-orbit-ring="true"
@@ -881,7 +999,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                   </div>
 
                   {/* 2. Lifestyle Photograph + 14px Drawn 1px Persona Frame + Parallax */}
-                  <div className="persona-photo-scroll relative w-[calc(42%-24px)] translate-y-8 sm:translate-y-12 aspect-[3/4]">
+                  <div className="persona-photo-scroll relative w-[calc(45%-14px)] sm:w-[calc(42%-24px)] translate-y-6 sm:translate-y-12 aspect-[3/4]">
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 100 100"
@@ -965,7 +1083,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                 {/* Scent Name: Masked Letter Boxes with 0.04s Stagger */}
                 <h3
                   aria-label={product.name}
-                  className="font-display font-light text-[clamp(40px,4.5vw,70px)] text-ink leading-none mb-4"
+                  className="font-display font-light text-[clamp(40px,11vw,52px)] min-[900px]:text-[clamp(40px,4.5vw,70px)] text-ink leading-none mb-4"
                 >
                   {product.name.split(" ").map((word, wIdx, wordsArr) => (
                     <span
@@ -1006,7 +1124,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                   <p
                     data-chapter-quote="true"
                     aria-label={product.quote}
-                    className="font-display italic text-[clamp(20px,2.2vw,30px)] text-ink leading-snug"
+                    className="font-display italic text-[24px] min-[900px]:text-[clamp(20px,2.2vw,30px)] text-ink leading-snug"
                   >
                     {product.quote.split(" ").map((word, wIdx) => (
                       <span
@@ -1022,7 +1140,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                 {/* Verbatim Body Paragraph */}
                 <p
                   data-chapter-body="true"
-                  className="chapter-detail-item font-sans text-xs sm:text-sm text-ink/85 leading-relaxed font-normal my-2.5"
+                  className="chapter-detail-item font-sans text-base min-[900px]:text-sm text-ink/85 leading-[1.6] font-normal my-2.5"
                 >
                   {product.body}
                 </p>
@@ -1031,9 +1149,9 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                 {product.reachForIt && (
                   <div
                     data-chapter-reach="true"
-                    className="chapter-detail-item my-2.5 flex items-baseline gap-2 text-xs sm:text-sm text-ink/85 font-sans"
+                    className="chapter-detail-item my-2.5 flex items-baseline gap-2 text-sm text-ink/85 font-sans"
                   >
-                    <span className="font-semibold text-ink uppercase tracking-wider text-[11px] shrink-0">
+                    <span className="font-semibold text-ink uppercase tracking-wider text-xs min-[900px]:text-[11px] shrink-0">
                       Reach for it:
                     </span>
                     <span className="italic">{product.reachForIt}</span>
@@ -1045,7 +1163,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
 
                 {/* Profile Line */}
                 <div className="mb-3.5">
-                  <span className="block font-sans text-[11px] uppercase tracking-[0.2em] text-ink/75 mb-0.5">
+                  <span className="block font-sans text-xs min-[900px]:text-[11px] uppercase tracking-[0.2em] text-ink/75 mb-0.5">
                     PROFILE
                   </span>
                   <p
@@ -1061,7 +1179,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                   data-chapter-notes="true"
                   className="border-t border-ink/10 pt-3.5 mb-5"
                 >
-                  <span className="block font-sans text-[11px] uppercase tracking-[0.2em] text-ink/75 mb-3">
+                  <span className="block font-sans text-xs min-[900px]:text-[11px] uppercase tracking-[0.2em] text-ink/75 mb-3">
                     NOTES
                   </span>
 
@@ -1126,16 +1244,17 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                 </div>
 
                 {/* Action Block */}
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 pt-1">
-                  <div className="chapter-cta-magnetic inline-block w-fit">
+                <div className="flex flex-col min-[900px]:flex-row min-[900px]:items-center gap-4 min-[900px]:gap-6 pt-2">
+                  <div className="chapter-cta-magnetic w-full min-[900px]:inline-block min-[900px]:w-fit">
                     <Link
                       href={`/scent/${product.slug}`}
-                      className="group/btn relative inline-flex items-center justify-center overflow-hidden bg-ink text-cream font-sans font-semibold uppercase text-xs md:text-sm tracking-wider px-6 py-3 transition-transform duration-300 ease-out hover:-translate-y-[2px] focus-visible:-translate-y-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold select-none motion-reduce:transition-none"
+                      style={{ "--persona-bg": tintHex } as React.CSSProperties}
+                      className="mobile-tap-feedback group/btn relative w-full min-[900px]:w-auto min-h-[56px] min-[900px]:min-h-0 inline-flex items-center justify-center overflow-hidden bg-ink active:bg-[var(--persona-bg)] text-cream font-sans font-semibold uppercase text-xs md:text-sm tracking-wider px-6 py-3 transition-transform duration-300 ease-out hover:-translate-y-[2px] focus-visible:-translate-y-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold select-none motion-reduce:transition-none"
                     >
                       <span
                         aria-hidden="true"
                         style={{ backgroundColor: tintHex }}
-                        className="absolute inset-0 scale-x-0 origin-left transition-transform duration-[400ms] ease-out group-hover/btn:scale-x-100 group-focus-visible/btn:scale-x-100 motion-reduce:transition-none"
+                        className="hidden min-[900px]:block absolute inset-0 scale-x-0 origin-left transition-transform duration-[400ms] ease-out group-hover/btn:scale-x-100 group-focus-visible/btn:scale-x-100 motion-reduce:transition-none"
                       />
                       <span className="relative z-10 text-cream">
                         Discover {product.name}
@@ -1143,47 +1262,47 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                     </Link>
                   </div>
 
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-sans text-[10px] uppercase tracking-[0.18em] text-ink/75">
+                  <div className="flex items-center justify-between min-[900px]:justify-start gap-2.5">
+                    <span className="font-sans text-xs min-[900px]:text-[10px] uppercase tracking-[0.14em] min-[900px]:tracking-[0.18em] text-ink/75 shrink-0">
                       AVAILABLE ON
                     </span>
                     <div className="flex items-center gap-1.5">
                       <OutboundLink
                         market="amazon"
                         product={product.slug}
-                        className="h-7 px-2.5 bg-cream border border-ink/15 hover:border-ink/50 text-ink flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5"
+                        className="mobile-tap-feedback min-h-[44px] min-[900px]:min-h-0 min-[900px]:h-7 px-3 min-[900px]:px-2.5 bg-cream border border-ink/15 hover:border-ink/50 text-ink flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5"
                         aria-label={`Buy ${product.name} on Amazon`}
                       >
                         <MarketLogo
                           market="amazon"
                           hasLogo={availableLogos?.amazon}
-                          height={13}
+                          height={16}
                           variant="compact"
                         />
                       </OutboundLink>
                       <OutboundLink
                         market="flipkart"
                         product={product.slug}
-                        className="h-7 px-2.5 bg-cream border border-ink/15 hover:border-ink/50 text-ink flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5"
+                        className="mobile-tap-feedback min-h-[44px] min-[900px]:min-h-0 min-[900px]:h-7 px-3 min-[900px]:px-2.5 bg-cream border border-ink/15 hover:border-ink/50 text-ink flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5"
                         aria-label={`Buy ${product.name} on Flipkart`}
                       >
                         <MarketLogo
                           market="flipkart"
                           hasLogo={availableLogos?.flipkart}
-                          height={14}
+                          height={16}
                           variant="compact"
                         />
                       </OutboundLink>
                       <OutboundLink
                         market="meesho"
                         product={product.slug}
-                        className="h-7 px-2.5 bg-cream border border-ink/15 hover:border-ink/50 text-ink flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5"
+                        className="mobile-tap-feedback min-h-[44px] min-[900px]:min-h-0 min-[900px]:h-7 px-3 min-[900px]:px-2.5 bg-cream border border-ink/15 hover:border-ink/50 text-ink flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5"
                         aria-label={`Buy ${product.name} on Meesho`}
                       >
                         <MarketLogo
                           market="meesho"
                           hasLogo={availableLogos?.meesho}
-                          height={14}
+                          height={16}
                           variant="compact"
                         />
                       </OutboundLink>

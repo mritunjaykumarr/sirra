@@ -215,11 +215,11 @@ export function RangeStorySection() {
       {/* ============================================================== */}
       <div
         ref={stageRef}
-        className="relative w-full min-[900px]:h-[100svh] min-[900px]:overflow-hidden flex flex-col items-center justify-center px-6 py-20 min-[900px]:py-0 z-20"
+        className="relative w-full min-[900px]:h-[100svh] min-[900px]:overflow-hidden flex flex-col items-center justify-center px-5 min-[900px]:px-6 py-10 min-[900px]:py-0 z-20"
       >
         <div className="w-full max-w-4xl min-[900px]:grid min-[900px]:grid-cols-1 min-[900px]:grid-rows-1 min-[900px]:place-items-center">
           {/* Beat 1: The Word */}
-          <div className="range-story-beat range-beat-1 min-[900px]:col-start-1 min-[900px]:row-start-1 w-full flex flex-col items-center text-center gap-5 mb-16 min-[900px]:mb-0 relative">
+          <div className="range-story-beat range-beat-1 min-[900px]:col-start-1 min-[900px]:row-start-1 w-full min-h-[64svh] max-h-[80svh] min-[900px]:min-h-0 min-[900px]:max-h-none flex flex-col items-center justify-center text-center gap-5 py-8 border-b border-gold/25 min-[900px]:border-b-0 relative">
             {/* Subtle visual watermark & framing accent */}
             <div
               aria-hidden="true"
@@ -231,42 +231,42 @@ export function RangeStorySection() {
             >
               SIRRA
             </div>
-            <span className="font-sans text-[11px] uppercase tracking-[0.25em] text-rust font-bold relative z-10">
+            <span className="font-sans text-xs min-[900px]:text-[11px] uppercase tracking-[0.22em] text-rust font-bold relative z-10">
               {rangeStory.chapter1.tag}
             </span>
-            <h2 className="font-display italic text-3xl sm:text-4xl md:text-6xl text-cream leading-tight relative z-10">
+            <h2 className="font-display italic text-[clamp(32px,8vw,40px)] min-[900px]:text-6xl text-cream leading-tight relative z-10">
               {rangeStory.chapter1.headline}
             </h2>
             <div className="w-16 h-[1px] bg-gold/60 relative z-10" />
-            <p className="font-sans text-base sm:text-lg md:text-xl text-cream/80 max-w-2xl font-light leading-relaxed whitespace-pre-line relative z-10">
+            <p className="font-sans text-base sm:text-lg md:text-xl text-cream/85 max-w-2xl font-light leading-relaxed whitespace-pre-line relative z-10">
               {rangeStory.chapter1.body}
             </p>
           </div>
 
           {/* Beat 2: The Problem */}
-          <div className="range-story-beat range-beat-2 min-[900px]:col-start-1 min-[900px]:row-start-1 w-full flex flex-col items-center text-center gap-5 mb-16 min-[900px]:mb-0">
-            <span className="font-sans text-[11px] uppercase tracking-[0.25em] text-rust font-bold">
+          <div className="range-story-beat range-beat-2 min-[900px]:col-start-1 min-[900px]:row-start-1 w-full min-h-[64svh] max-h-[80svh] min-[900px]:min-h-0 min-[900px]:max-h-none flex flex-col items-center justify-center text-center gap-5 py-8 border-b border-gold/25 min-[900px]:border-b-0">
+            <span className="font-sans text-xs min-[900px]:text-[11px] uppercase tracking-[0.22em] text-rust font-bold">
               {rangeStory.chapter2.tag}
             </span>
-            <h2 className="font-display italic text-3xl sm:text-4xl md:text-6xl text-cream leading-tight">
+            <h2 className="font-display italic text-[clamp(32px,8vw,40px)] min-[900px]:text-6xl text-cream leading-tight">
               {rangeStory.chapter2.headline}
             </h2>
             <div className="w-16 h-[1px] bg-gold/60" />
-            <p className="font-display text-2xl sm:text-3xl md:text-4xl text-gold font-light leading-snug max-w-2xl">
+            <p className="font-display text-[clamp(24px,6vw,32px)] min-[900px]:text-4xl text-gold font-light leading-snug max-w-2xl">
               {rangeStory.chapter2.body}
             </p>
           </div>
 
           {/* Beat 3: The Turn */}
-          <div className="range-story-beat range-beat-3 min-[900px]:col-start-1 min-[900px]:row-start-1 w-full flex flex-col items-center text-center gap-5">
-            <span className="font-sans text-[11px] uppercase tracking-[0.25em] text-rust font-bold">
+          <div className="range-story-beat range-beat-3 min-[900px]:col-start-1 min-[900px]:row-start-1 w-full min-h-[64svh] max-h-[80svh] min-[900px]:min-h-0 min-[900px]:max-h-none flex flex-col items-center justify-center text-center gap-5 py-8">
+            <span className="font-sans text-xs min-[900px]:text-[11px] uppercase tracking-[0.22em] text-rust font-bold">
               {rangeStory.chapter3.tag}
             </span>
-            <h2 className="font-display italic text-3xl sm:text-4xl md:text-6xl text-cream leading-tight">
+            <h2 className="font-display italic text-[clamp(32px,8vw,40px)] min-[900px]:text-6xl text-cream leading-tight">
               {rangeStory.chapter3.headline}
             </h2>
             <div className="w-16 h-[1px] bg-gold/60" />
-            <p className="font-sans text-lg sm:text-xl md:text-2xl text-cream/90 max-w-2xl leading-relaxed font-light">
+            <p className="font-sans text-base sm:text-xl md:text-2xl text-cream/90 max-w-2xl leading-relaxed font-light">
               It doesn&apos;t add a persona. It names what&apos;s already there.
             </p>
           </div>
@@ -284,10 +284,10 @@ export function RangeStorySection() {
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-center">
           {/* Headline & Action Button (Col 1 to 7) */}
           <div className="md:col-span-7 flex flex-col items-center md:items-start text-center md:text-left gap-6">
-            <span className="font-sans text-[11px] uppercase tracking-[0.25em] text-rust font-bold">
+            <span className="font-sans text-xs min-[900px]:text-[11px] uppercase tracking-[0.22em] text-rust font-bold">
               THE TURN
             </span>
-            <h2 className="font-sans font-extrabold uppercase text-cream tracking-tight leading-[1.08] text-[clamp(32px,5.5vw,72px)] select-none">
+            <h2 className="font-sans font-extrabold uppercase text-cream tracking-tight leading-[1.08] text-[clamp(26px,7.5vw,38px)] min-[900px]:text-[clamp(32px,5.5vw,72px)] select-none">
               You don&apos;t wear Sirra to become the top.
             </h2>
             <p className="font-display italic text-gold text-[clamp(28px,4.5vw,60px)] leading-tight">

@@ -176,9 +176,9 @@ export function IntroStatementSection() {
     <section
       ref={sectionRef}
       id="intro"
-      className="relative w-full bg-cream overflow-hidden py-24 md:py-[160px]"
+      className="@container relative w-full bg-cream overflow-hidden py-16 px-5 min-[900px]:py-[160px] min-[900px]:px-0"
     >
-      {/* Background outlined giant 'SIRRA' watermark drifting horizontally (reduced outline opacity) */}
+      {/* Background outlined giant 'SIRRA' watermark drifting horizontally (cqi fitted on phone) */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden z-0"
@@ -190,7 +190,7 @@ export function IntroStatementSection() {
             color: "transparent",
             letterSpacing: "0.2em",
           }}
-          className="font-display font-normal text-[clamp(160px,28vw,420px)] leading-none uppercase whitespace-nowrap pl-[0.2em]"
+          className="font-display font-normal text-[21cqi] min-[900px]:text-[clamp(160px,28vw,420px)] leading-none uppercase whitespace-nowrap pl-[0.2em]"
         >
           SIRRA
         </span>
@@ -271,16 +271,16 @@ export function IntroStatementSection() {
           </div>
 
           {/* Large Cormorant Headline Revealed from Masked Line Boxes (extra breathing space) */}
-          <h2 className="font-display text-[clamp(36px,5.2vw,76px)] text-ink leading-[1.14] tracking-tight mb-10 md:mb-12">
-            <span className="block overflow-hidden py-1">
+          <h2 className="font-display text-[clamp(34px,5.2vw,76px)] text-ink leading-[1.18] tracking-tight mb-10 md:mb-12">
+            <span className="block overflow-hidden py-1 mb-1 sm:mb-0">
               <span ref={headlineLine1Ref} className="block">
                 Punjabi for the absolute{" "}
-                <span className="relative inline-block">
+                <span className="relative inline-block pb-1">
                   peak.
                   <span
                     ref={underlineRef}
                     aria-hidden="true"
-                    className="absolute left-0 bottom-1 sm:bottom-2 h-[2px] bg-gold w-full origin-left scale-x-0"
+                    className="absolute left-0 bottom-0 sm:bottom-1 h-[2px] bg-gold w-full origin-left scale-x-0"
                   />
                 </span>
               </span>
@@ -304,7 +304,7 @@ export function IntroStatementSection() {
           >
             {/* Col 1: Category */}
             <div className="fact-col flex flex-col items-center justify-center text-center px-4 md:border-r border-ink/10">
-              <span className="font-sans text-[11px] uppercase tracking-[0.2em] text-ink/60 mb-1.5">
+              <span className="font-sans text-xs uppercase tracking-[0.18em] text-ink/65 mb-1.5">
                 CATEGORY
               </span>
               <span className="font-display text-[22px] sm:text-[26px] text-ink leading-tight">
@@ -314,7 +314,7 @@ export function IntroStatementSection() {
 
             {/* Col 2: Core Idea */}
             <div className="fact-col flex flex-col items-center justify-center text-center px-4 md:border-r border-ink/10">
-              <span className="font-sans text-[11px] uppercase tracking-[0.2em] text-ink/60 mb-1.5">
+              <span className="font-sans text-xs uppercase tracking-[0.18em] text-ink/65 mb-1.5">
                 CORE IDEA
               </span>
               <span className="font-display italic text-[24px] sm:text-[28px] text-ink leading-tight">
@@ -324,7 +324,7 @@ export function IntroStatementSection() {
 
             {/* Col 3: Positioning */}
             <div className="fact-col flex flex-col items-center justify-center text-center px-4">
-              <span className="font-sans text-[11px] uppercase tracking-[0.2em] text-ink/60 mb-1.5">
+              <span className="font-sans text-xs uppercase tracking-[0.18em] text-ink/65 mb-1.5">
                 POSITIONING
               </span>
               <span className="font-display text-[20px] sm:text-[24px] text-ink leading-tight">
@@ -335,7 +335,7 @@ export function IntroStatementSection() {
 
           {/* Discover the Collection Action Button */}
           <div>
-            <Button variant="dark" href="#collection">
+            <Button variant="dark" href="#collection" className="min-h-[48px]">
               Discover the collection
             </Button>
           </div>

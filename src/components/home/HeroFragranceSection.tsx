@@ -9,6 +9,7 @@ import MarketLogo from "@/components/ui/MarketLogo";
 import HeroDustCanvas from "@/components/home/HeroDustCanvas";
 import { COPY, IMAGES, PRODUCTS, HERO_MODE, HERO_DATA, HERO_CAPTION } from "@/content";
 import { useGsap, isReducedMotion } from "@/lib/motion";
+import { useIsMobile, shouldStreamMobileVideo } from "@/lib/useIsMobile";
 import gsap from "gsap";
 
 const INTRO_STORAGE_KEY = "sirra-hero-intro-v3";
@@ -39,6 +40,26 @@ export function HeroFragranceSection() {
   const [isHeroInView, setIsHeroInView] = useState(true);
   const [isTabVisible, setIsTabVisible] = useState(true);
   const [tickProgress, setTickProgress] = useState(0);
+
+  const isMobile = useIsMobile();
+  const [allowMobileVideo, setAllowMobileVideo] = useState(false);
+  const [hideScrollCue, setHideScrollCue] = useState(false);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      setAllowMobileVideo(shouldStreamMobileVideo());
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  // Fade out thin gold scroll cue after 60px of scroll
+  useEffect(() => {
+    if (!isMobile) return;
+    const onScroll = () => setHideScrollCue(window.scrollY > 60);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isMobile]);
 
   const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const isTransitioningRef = useRef(false);
@@ -382,25 +403,36 @@ export function HeroFragranceSection() {
     }
 
     if (isCinematicMode) {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      if (headerItems.length > 0) {
-        tl.fromTo(headerItems, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0);
-      }
-      tl.fromTo(".hero-video-label", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7 }, 0.2);
-      tl.fromTo(
-        ".hero-video-word",
-        { yPercent: 110, opacity: 0 },
-        { yPercent: 0, opacity: 1, stagger: 0.08, duration: 0.8, ease: "power3.out" },
-        0.4
-      );
-      tl.fromTo(
-        ".hero-video-fade-item",
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, stagger: 0.1, duration: 0.7 },
-        0.8
-      );
-      if (btnSweepRef.current) {
-        tl.fromTo(btnSweepRef.current, { x: "-180%" }, { x: "280%", duration: 1.1, ease: "power2.inOut" }, 1.3);
+      const isMobileViewport = typeof window !== "undefined" && window.innerWidth < 900;
+      if (isMobileViewport) {
+        // Mobile: snappy, immediate reveal so headline and CTAs never stay hidden on load
+        gsap.set(headerItems, { opacity: 1 });
+        gsap.fromTo(
+          [".hero-video-label", ".hero-video-word", ".hero-video-fade-item"],
+          { opacity: 0, y: 10, yPercent: 0 },
+          { opacity: 1, y: 0, yPercent: 0, stagger: 0.04, duration: 0.45, ease: "power2.out" }
+        );
+      } else {
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        if (headerItems.length > 0) {
+          tl.fromTo(headerItems, { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0);
+        }
+        tl.fromTo(".hero-video-label", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7 }, 0.2);
+        tl.fromTo(
+          ".hero-video-word",
+          { yPercent: 110, opacity: 0 },
+          { yPercent: 0, opacity: 1, stagger: 0.08, duration: 0.8, ease: "power3.out" },
+          0.4
+        );
+        tl.fromTo(
+          ".hero-video-fade-item",
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, stagger: 0.1, duration: 0.7 },
+          0.8
+        );
+        if (btnSweepRef.current) {
+          tl.fromTo(btnSweepRef.current, { x: "-180%" }, { x: "280%", duration: 1.1, ease: "power2.inOut" }, 1.3);
+        }
       }
 
       if (heroRef.current && videoContainerRef.current && videoTextBlockRef.current) {
@@ -671,10 +703,128 @@ export function HeroFragranceSection() {
       <span id="hero" className="sr-only" />
 
       {isCinematicMode ? (
-        /* ============================================================== */
-        /* MODE: CINEMATIC FULL-SCREEN VIDEO HERO                         */
-        /* ============================================================== */
-        <div className="absolute inset-0 w-full h-full overflow-hidden">
+        <>
+          {/* ============================================================== */}
+          {/* MOBILE (< 900px) CLEAN LUXURY VIDEO HERO                       */}
+          {/* ============================================================== */}
+          <div className="block min-[900px]:hidden relative w-full min-h-[100svh] bg-ink overflow-hidden flex flex-col justify-end">
+            {/* Full-bleed Video (25_Reel.mp4) + Poster Fallback */}
+            <div className="absolute inset-0 w-full h-full pointer-events-none">
+              <Image
+                src="/video/hero-poster.jpg"
+                alt="SIRRA Fine Fragrance"
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-center"
+              />
+              {allowMobileVideo && !isReducedMotion() && (
+                <video
+                  autoPlay
+                  muted
+                  playsInline
+                  loop
+                  preload="auto"
+                  poster="/video/hero-poster.jpg"
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
+                >
+                  <source src="/video/25_Reel.mp4" type="video/mp4" />
+                  <source src="/25_Reel.mp4" type="video/mp4" />
+                  <source src="/video/hero.mp4" type="video/mp4" />
+                </video>
+              )}
+              {/* Top & Bottom subtle gradients so video shines in the middle/top */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-ink/55 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[52%]"
+                style={{
+                  background:
+                    "linear-gradient(to top, rgba(20, 19, 18, 0.90) 0%, rgba(20, 19, 18, 0.55) 55%, transparent 100%)",
+                }}
+              />
+            </div>
+
+            {/* Clean Bottom-Aligned Editorial Block (leaves upper 55% open for video) */}
+            <div className="relative z-20 w-full px-5 pt-24 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] flex flex-col items-center text-center">
+              {/* Label */}
+              <div className="hero-video-label hero-video-fade-item mb-2">
+                <span className="inline-block font-sans text-xs uppercase tracking-[0.2em] font-medium text-cream/85 select-none">
+                  {COPY.hero.label}
+                </span>
+              </div>
+
+              {/* Headline */}
+              <h1 className="font-display italic text-gold text-[clamp(36px,9.5vw,44px)] leading-[1.06] text-center max-w-sm mx-auto mb-2.5 [text-wrap:balance]">
+                {taglineWords.map((word, wIdx) => (
+                  <span key={wIdx} className="inline-block overflow-hidden mr-[0.24em] last:mr-0">
+                    <span className="hero-video-word inline-block">{word}</span>
+                  </span>
+                ))}
+              </h1>
+
+              {/* Supporting line */}
+              <p className="hero-video-fade-item font-sans text-sm text-cream/85 max-w-[310px] mx-auto mb-5 font-normal leading-relaxed">
+                {COPY.hero.subhead}
+              </p>
+
+              {/* Single-line crisp CTAs */}
+              <div className="hero-video-fade-item w-full max-w-[340px] flex flex-col min-[360px]:flex-row items-stretch justify-center gap-2.5">
+                <a
+                  href="#scents"
+                  onClick={handleDiscoverClick}
+                  className="mobile-tap-feedback flex-1 min-h-[46px] px-4 bg-gold text-ink font-sans font-bold text-xs uppercase tracking-[0.12em] whitespace-nowrap flex items-center justify-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                >
+                  {COPY.hero.findYourSirra}
+                </a>
+                <a
+                  href="/about"
+                  className="mobile-tap-feedback flex-1 min-h-[46px] px-4 bg-transparent text-cream border border-cream/45 font-sans font-bold text-xs uppercase tracking-[0.12em] whitespace-nowrap flex items-center justify-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                >
+                  {COPY.hero.readTheStory}
+                </a>
+              </div>
+
+              {/* Quiet Marketplace Row */}
+              <div className="hero-video-fade-item w-full max-w-[340px] flex items-center justify-between gap-2 mt-4 pt-3.5 border-t border-cream/15">
+                <span className="font-sans text-xs uppercase tracking-[0.12em] font-medium text-cream/70 shrink-0 select-none">
+                  AVAILABLE ON
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {(["amazon", "flipkart", "meesho"] as const).map((mKey) => (
+                    <OutboundLink
+                      key={mKey}
+                      market={mKey}
+                      product="collection"
+                      className="mobile-tap-feedback min-h-[40px] px-2 bg-cream/95 border border-ink/10 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                      aria-label={`Shop SIRRA on ${mKey}`}
+                    >
+                      <MarketLogo market={mKey} height={15} variant="compact" />
+                    </OutboundLink>
+                  ))}
+                </div>
+              </div>
+
+              {/* Subtle Gold Scroll Cue */}
+              <div
+                aria-hidden="true"
+                className={`mt-3 w-[1px] h-7 bg-gold/25 overflow-hidden relative transition-opacity duration-300 ${
+                  hideScrollCue ? "opacity-0" : "opacity-100"
+                }`}
+              >
+                <span className="animate-scroll-cue block w-full h-2.5 bg-gold" />
+              </div>
+            </div>
+          </div>
+
+          {/* ============================================================== */}
+          {/* DESKTOP (>= 900px): UNCHANGED FULL-SCREEN VIDEO HERO           */}
+          {/* ============================================================== */}
+          <div className="hidden min-[900px]:block absolute inset-0 w-full h-full overflow-hidden">
           {/* Scalable Video Container for Parallax */}
           <div ref={videoContainerRef} className="absolute inset-0 w-full h-full origin-center">
             <video
@@ -700,9 +850,9 @@ export function HeroFragranceSection() {
           <div aria-hidden="true" className="absolute inset-0 pointer-events-none z-10">
             <div className="absolute top-0 left-0 w-full h-44 bg-gradient-to-b from-ink/45 via-ink/15 to-transparent" />
             <div
-              className="absolute inset-x-0 bottom-0 h-[45%]"
+              className="absolute inset-x-0 bottom-0 h-[55%] min-[900px]:h-[45%]"
               style={{
-                background: "linear-gradient(to top, rgba(20, 19, 18, 0.45) 0%, rgba(20, 19, 18, 0.20) 60%, transparent 100%)",
+                background: "linear-gradient(to top, rgba(20, 19, 18, 0.82) 0%, rgba(20, 19, 18, 0.45) 55%, transparent 100%)",
               }}
             />
             <div
@@ -878,6 +1028,7 @@ export function HeroFragranceSection() {
             </div>
           </div>
         </div>
+        </>
       ) : (
         <>
           {/* ============================================================== */}

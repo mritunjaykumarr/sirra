@@ -9,6 +9,7 @@ import {
   MobileStickyBar,
   ScrollRefresher,
 } from "@/components/home";
+import MobileScrollProgress from "@/components/home/MobileScrollProgress";
 import Label from "@/components/ui/Label";
 import { getLogoAvailability } from "@/lib/logos.server";
 
@@ -16,7 +17,8 @@ export default function Home() {
   const availableLogos = getLogoAvailability();
 
   return (
-    <div className="w-full flex flex-col overflow-x-hidden">
+    <div className="w-full flex flex-col overflow-x-hidden pb-[calc(64px+env(safe-area-inset-bottom,0px))] min-[900px]:pb-0">
+      <MobileScrollProgress />
       <ScrollRefresher />
 
       {/* 1. HERO: Fragrance First */}

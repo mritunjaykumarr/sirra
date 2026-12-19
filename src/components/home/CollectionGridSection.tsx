@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Button from "@/components/ui/Button";
 import { ProductCard } from "@/components/collection/ProductCard";
 import { PRODUCTS, MarketKey, COPY } from "@/content";
@@ -15,6 +15,32 @@ export function CollectionGridSection({
 }: CollectionGridSectionProps = {}) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const mobileCarouselRef = useRef<HTMLDivElement>(null);
+  const [activeCardIdx, setActiveCardIdx] = useState(0);
+
+  const handleCarouselScroll = () => {
+    const el = mobileCarouselRef.current;
+    if (!el || el.children.length === 0) return;
+    const cardWidth = el.children[0].getBoundingClientRect().width + 12;
+    if (cardWidth > 0) {
+      const idx = Math.min(
+        PRODUCTS.length - 1,
+        Math.max(0, Math.round(el.scrollLeft / cardWidth))
+      );
+      setActiveCardIdx(idx);
+    }
+  };
+
+  const scrollToCard = (idx: number) => {
+    const el = mobileCarouselRef.current;
+    if (!el || !el.children[idx]) return;
+    (el.children[idx] as HTMLElement).scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+    setActiveCardIdx(idx);
+  };
 
   useGsap(() => {
     if (gridRef.current) {
@@ -49,8 +75,56 @@ export function CollectionGridSection({
           </p>
         </div>
 
-        {/* Rabanne-style Product Grid: 4 cols desktop, 2 tablet, 1 mobile; 4px gap */}
-        <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1">
+        {/* Mobile (< 900px): Horizontal Snap Carousel (78% width, 12px gap, 4 dots) */}
+        <div className="block min-[900px]:hidden">
+          <div
+            ref={mobileCarouselRef}
+            onScroll={handleCarouselScroll}
+            className="flex overflow-x-auto snap-x snap-mandatory gap-3 overscroll-x-contain -mx-5 px-5 pb-2"
+          >
+            {PRODUCTS.map((product) => (
+              <div
+                key={product.slug}
+                className="w-[78vw] sm:w-[48vw] shrink-0 snap-center"
+              >
+                <ProductCard
+                  product={product}
+                  availableLogos={availableLogos}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div
+            className="flex items-center justify-center gap-1 mt-2"
+            role="tablist"
+            aria-label="Collection slides"
+          >
+            {PRODUCTS.map((prod, idx) => {
+              const active = idx === activeCardIdx;
+              return (
+                <button
+                  key={prod.slug}
+                  type="button"
+                  role="tab"
+                  onClick={() => scrollToCard(idx)}
+                  aria-label={`View ${prod.name} card`}
+                  aria-selected={active}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={`block w-2 h-2 rounded-full transition-colors ${
+                      active ? "bg-ink" : "bg-ink/25"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Desktop (>= 900px): Original Rabanne-style 4-col Product Grid (UNCHANGED) */}
+        <div ref={gridRef} className="hidden min-[900px]:grid min-[900px]:grid-cols-2 lg:grid-cols-4 gap-1">
           {PRODUCTS.map((product) => (
             <ProductCard
               key={product.slug}

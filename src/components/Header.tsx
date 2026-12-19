@@ -139,8 +139,8 @@ export function Header() {
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-4 md:px-10 flex items-center justify-between">
-          {/* Left: Menu & Search */}
-          <div className="header-fade-item flex items-center gap-1.5 min-[360px]:gap-3 sm:gap-4 md:gap-8 flex-1">
+          {/* Left: Menu & Search (min 44x44 tap targets on mobile) */}
+          <div className="header-fade-item flex items-center gap-0.5 min-[360px]:gap-2 md:gap-8 flex-1">
             <button
               id="header-menu-button"
               ref={menuButtonRef}
@@ -151,7 +151,7 @@ export function Header() {
               aria-expanded={isMenuOpen}
               aria-controls="site-menu-drawer"
               aria-haspopup="dialog"
-              className={`font-sans uppercase text-[11px] md:text-sm tracking-widest font-semibold transition-all cursor-pointer p-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold flex items-center justify-center ${
+              className={`font-sans uppercase text-xs md:text-sm tracking-widest font-semibold transition-all cursor-pointer min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold flex items-center justify-center ${
                 isMenuOpen
                   ? "text-rust font-bold underline decoration-rust underline-offset-4"
                   : "hover:opacity-75"
@@ -178,7 +178,7 @@ export function Header() {
               ref={searchButtonRef}
               type="button"
               onClick={handleOpenSearch}
-              className="font-sans uppercase text-[11px] md:text-sm tracking-widest font-semibold hover:opacity-75 transition-opacity cursor-pointer p-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold flex items-center justify-center"
+              className="font-sans uppercase text-xs md:text-sm tracking-widest font-semibold hover:opacity-75 transition-opacity cursor-pointer min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold flex items-center justify-center"
               aria-label="Open search"
             >
               <span className="md:hidden flex items-center justify-center w-5 h-5" aria-hidden="true">
@@ -195,7 +195,7 @@ export function Header() {
           <div className="flex-1 flex justify-center text-center">
             <Link
               href="/"
-              className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold p-1 inline-flex items-center justify-center"
+              className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold min-h-[44px] min-w-[44px] px-2 inline-flex items-center justify-center"
               aria-label="SIRRA Home"
             >
               <Wordmark
