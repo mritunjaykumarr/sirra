@@ -38,6 +38,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
   const [activeSlug, setActiveSlug] = useState<string>(PRODUCTS[0].slug);
   const [isScentsInView, setIsScentsInView] = useState(false);
   const [galleryActive, setGalleryActive] = useState<Record<string, number>>({});
+  const mobileGalleryRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     const el = containerRef.current;
@@ -781,7 +782,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
             id={product.slug}
             data-in-view="true"
             style={{ zIndex: (index + 1) * 10 }}
-            className={`chapter-card relative lg:sticky lg:top-0 w-full min-h-0 min-[900px]:min-h-[100svh] lg:h-[100svh] py-14 px-5 min-[900px]:py-0 md:px-12 lg:px-20 xl:px-24 flex items-center border-b border-ink/10 overflow-hidden ${bgClass}`}
+            className={`chapter-card relative lg:sticky lg:top-0 w-full min-h-0 min-[900px]:min-h-[100svh] lg:h-[100svh] py-10 px-5 min-[900px]:py-0 md:px-12 lg:px-20 xl:px-24 flex items-center border-b border-ink/10 overflow-hidden ${bgClass}`}
           >
             {/* Screen reader anchor */}
             <span id={`chapter-${product.slug}`} className="sr-only" />
@@ -811,7 +812,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
             </div>
 
             {/* Chapter Content Grid */}
-            <div className="chapter-content relative z-10 max-w-[1440px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-14 items-center">
+            <div className="chapter-content relative z-10 max-w-[1440px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 min-[900px]:gap-8 xl:gap-14 items-center">
               {/* Media Side */}
               <div
                 className={`chapter-media-col relative lg:col-span-6 w-full ${
@@ -838,12 +839,15 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                   {product.number}
                 </span>
 
-                {/* MOBILE (< 900px) HORIZONTAL SWIPE GALLERY (86% slide, 8% peek, 12px gap) */}
-                <div className="block min-[900px]:hidden relative z-10 w-full">
+                {/* MOBILE (< 900px) FULL-WIDTH SQUARE GALLERY (aligned with text column, zero clipped peek) */}
+                <div className="block min-[900px]:hidden relative z-10 w-full max-w-[440px] mx-auto">
                   <div
+                    ref={(el) => {
+                      mobileGalleryRefs.current[product.slug] = el;
+                    }}
                     onScroll={(e) => {
                       const el = e.currentTarget;
-                      const w = el.clientWidth * 0.86;
+                      const w = el.clientWidth;
                       if (w > 0) {
                         const idx = el.scrollLeft > w * 0.45 ? 1 : 0;
                         setGalleryActive((prev) =>
@@ -851,32 +855,30 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                         );
                       }
                     }}
-                    className="flex overflow-x-auto snap-x snap-mandatory gap-3 overscroll-x-contain -mx-5 px-5"
+                    className="flex overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                   >
-                    {/* Slide 1: Pack Shot on Solid Grey Plate (4/5, no hover panel) */}
-                    <div className="w-[86%] shrink-0 snap-center aspect-[4/5] bg-[#ECECEA] border border-ink/10 relative overflow-hidden flex items-center justify-center">
-                      <div className="relative w-[82%] h-[82%]">
-                        <Image
-                          src={packShot.src}
-                          alt={packShot.alt}
-                          fill
-                          quality={90}
-                          placeholder="blur"
-                          blurDataURL={packShot.blurDataURL}
-                          sizes="86vw"
-                          className="object-contain object-center mix-blend-multiply"
-                        />
-                      </div>
+                    {/* Slide 1: 1:1 Pack Shot (edge-to-edge, no inner box) */}
+                    <div className="w-full shrink-0 snap-center aspect-square bg-[#ECECEA] border border-ink/10 relative overflow-hidden">
+                      <Image
+                        src={packShot.src}
+                        alt={packShot.alt}
+                        fill
+                        quality={90}
+                        placeholder="blur"
+                        blurDataURL={packShot.blurDataURL}
+                        sizes="(max-width: 899px) 92vw, 320px"
+                        className="object-cover object-center"
+                      />
                     </div>
 
-                    {/* Slide 2: Persona Photograph (4/5) */}
-                    <div className="w-[86%] shrink-0 snap-center aspect-[4/5] bg-ink relative overflow-hidden border border-ink/10">
+                    {/* Slide 2: Persona Photograph / Video (1:1) */}
+                    <div className="w-full shrink-0 snap-center aspect-square bg-ink relative overflow-hidden border border-ink/10">
                       {videoSrc ? (
                         <VideoSlot
                           src={videoSrc}
                           poster={personaImg}
                           alt={personaImg.alt}
-                          sizes="86vw"
+                          sizes="(max-width: 899px) 92vw, 320px"
                           quality={90}
                           className="w-full h-full object-cover"
                         />
@@ -888,19 +890,32 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                           quality={90}
                           placeholder="blur"
                           blurDataURL={personaImg.blurDataURL}
-                          sizes="86vw"
+                          sizes="(max-width: 899px) 92vw, 320px"
                           className="object-cover object-center"
                         />
                       )}
                     </div>
                   </div>
 
-                  {/* Two 6px Dots */}
-                  <div className="flex items-center justify-center gap-1 mt-2" aria-hidden="true">
-                    {[0, 1].map((dIdx) => (
-                      <span
+                  {/* Interactive Slide Dots */}
+                  <div className="flex items-center justify-center gap-1 mt-2">
+                    {[
+                      { label: `View ${product.name} bottle and box` },
+                      { label: `View ${product.name} mood visual` },
+                    ].map((dot, dIdx) => (
+                      <button
                         key={dIdx}
-                        className="inline-flex items-center justify-center w-4 h-4"
+                        type="button"
+                        aria-label={dot.label}
+                        aria-pressed={activeSlide === dIdx}
+                        onClick={() => {
+                          const el = mobileGalleryRefs.current[product.slug];
+                          if (el) {
+                            el.scrollTo({ left: dIdx * el.clientWidth, behavior: "smooth" });
+                          }
+                          setGalleryActive((prev) => ({ ...prev, [product.slug]: dIdx }));
+                        }}
+                        className="inline-flex items-center justify-center w-7 h-7 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                       >
                         <span
                           style={{
@@ -909,7 +924,7 @@ export function ScentChapters({ availableLogos }: ScentChaptersProps = {}) {
                           }}
                           className="block w-1.5 h-1.5 rounded-full transition-colors"
                         />
-                      </span>
+                      </button>
                     ))}
                   </div>
                 </div>
